@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hindi YouTube Creator Toolkit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <!-- Login Section -->
+    <div id="login-section" class="flex flex-col items-center justify-center min-h-screen p-4">
+        <div class="w-full max-w-sm p-8 space-y-6 bg-white rounded-lg shadow-md">
+            <h2 class="text-2xl font-bold text-center text-gray-800">Login</h2>
+            <div>
+                <label for="email" class="text-sm font-medium text-gray-700">Email</label>
+                <input type="email" id="email" class="w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="you@example.com">
+            </div>
+            <div>
+                <label for="password" class="text-sm font-medium text-gray-700">Password</label>
+                <input type="password" id="password" class="w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="••••••••">
+            </div>
+            <button id="login-btn" class="w-full px-4 py-2 font-semibold text-white bg-indigo-600 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Login</button>
+            <p id="login-error" class="text-sm text-red-600 text-center"></p>
+            <div class="relative flex items-center justify-center">
+                <div class="flex-grow border-t border-gray-300"></div>
+                <span class="flex-shrink mx-4 text-sm text-gray-500">Or</span>
+                <div class="flex-grow border-t border-gray-300"></div>
+            </div>
+            <button id="google-login-btn" class="w-full flex items-center justify-center px-4 py-2 font-semibold text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                <svg class="w-5 h-5 mr-2" viewBox="0 0 48 48">
+                    <path fill="#4285F4" d="M24 9.5c3.9 0 6.9 1.6 9 3.8l6.9-6.9C35.9 2.5 30.4 0 24 0 14.9 0 7.2 5.5 3 13.5l8.5 6.6C13.2 13.2 18.2 9.5 24 9.5z"></path>
+                    <path fill="#34A853" d="M46.5 24c0-1.8-.2-3.6-.5-5.3H24v9.8h12.6c-.5 3.2-2.3 5.9-5.1 7.7l8.2 6.4c4.8-4.4 7.8-10.9 7.8-18.6z"></path>
+                    <path fill="#FBBC05" d="M11.5 28.1c-.5-1.5-.8-3.1-.8-4.8s.3-3.3.8-4.8l-8.5-6.6C1.2 15.2 0 19.5 0 24s1.2 8.8 3 12.5l8.5-6.4z"></path>
+                    <path fill="#EA4335" d="M24 48c6.4 0 11.9-2.1 15.9-5.7l-8.2-6.4c-2.1 1.4-4.8 2.3-7.7 2.3-5.9 0-11-3.7-12.8-8.8l-8.5 6.6C7.2 42.5 14.9 48 24 48z"></path>
+                    <path fill="none" d="M0 0h48v48H0z"></path>
+                </svg>
+                Continue with Google
+            </button>
+        </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboard-section" class="hidden p-4 md:p-8">
+        <div class="max-w-4xl mx-auto">
+            <div class="flex items-center justify-between mb-6">
+                <h1 class="text-2xl font-bold text-gray-800" id="welcome-message">Welcome!</h1>
+                <button id="logout-btn" class="px-4 py-2 font-semibold text-white bg-red-600 rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">Logout</button>
+            </div>
+
+            <!-- Idea Generator -->
+            <div class="p-6 bg-white rounded-lg shadow-md">
+                <h3 class="text-xl font-semibold mb-4 text-gray-800">Generate a New Video Idea</h3>
+                <div class="flex flex-col sm:flex-row sm:items-center sm:space-x-4 space-y-4 sm:space-y-0">
+                    <div class="flex-grow">
+                        <label for="niche-select" class="sr-only">Select Niche</label>
+                        <select id="niche-select" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="Vlog">Vlog</option>
+                            <option value="Comedy">Comedy</option>
+                            <option value="Tech">Tech</option>
+                            <option value="Gaming">Gaming</option>
+                            <option value="Motivation">Motivation</option>
+                            <option value="Study">Study</option>
+                        </select>
+                    </div>
+                    <button id="generate-btn" class="w-full sm:w-auto px-6 py-2 font-semibold text-white bg-indigo-600 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Generate Idea</button>
+                </div>
+            </div>
+
+            <!-- Generated Idea Display -->
+            <div id="idea-display" class="hidden mt-6 p-6 bg-white rounded-lg shadow-md">
+                <div>
+                    <h4 class="text-lg font-semibold text-gray-800">Your Idea:</h4>
+                    <p id="idea-text" class="mt-1 text-gray-600"></p>
+                </div>
+                <div class="mt-4">
+                    <h4 class="text-lg font-semibold text-gray-800">Catchy Hindi Title:</h4>
+                    <p id="title-text" class="mt-1 text-gray-600"></p>
+                </div>
+                <div class="mt-4">
+                    <h4 class="text-lg font-semibold text-gray-800">Hashtags:</h4>
+                    <p id="hashtags-text" class="mt-1 text-gray-500 text-sm"></p>
+                </div>
+                 <div class="mt-4">
+                    <h4 class="text-lg font-semibold text-gray-800">Thumbnail Prompt:</h4>
+                    <p id="thumbnail-prompt" class="mt-1 text-gray-600 bg-gray-100 p-2 rounded"></p>
+                </div>
+                <div class="flex flex-wrap items-center mt-6 space-x-0 sm:space-x-2 space-y-2 sm:space-y-0">
+                    <button id="copy-btn" class="w-full sm:w-auto flex-grow px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700">Copy</button>
+                    <button id="whatsapp-share-btn" class="w-full sm:w-auto flex-grow px-4 py-2 text-sm font-medium text-white bg-green-500 rounded-md hover:bg-green-600">Share on WhatsApp</button>
+                    <button id="telegram-share-btn" class="w-full sm:w-auto flex-grow px-4 py-2 text-sm font-medium text-white bg-blue-500 rounded-md hover:bg-blue-600">Share on Telegram</button>
+                    <button id="save-favorite-btn" class="w-full sm:w-auto flex-grow px-4 py-2 text-sm font-medium text-white bg-yellow-500 rounded-md hover:bg-yellow-600">Save Favorite</button>
+                </div>
+                 <p id="copy-feedback" class="text-sm text-green-600 mt-2 text-center"></p>
+            </div>
+            
+            <!-- Favorite Ideas -->
+            <div class="mt-8">
+                <h3 class="text-xl font-semibold mb-4 text-gray-800">Your Favorite Ideas</h3>
+                <div id="favorites-list" class="space-y-4">
+                    <!-- Favorite ideas will be dynamically inserted here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Firebase Configuration ---
+        // IMPORTANT: Replace the following with your own Firebase project configuration.
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_AUTH_DOMAIN",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_STORAGE_BUCKET",
+            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const googleProvider = new firebase.auth.GoogleAuthProvider();
+
+        // --- DOM Elements ---
+        const loginSection = document.getElementById('login-section');
+        const dashboardSection = document.getElementById('dashboard-section');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const loginBtn = document.getElementById('login-btn');
+        const googleLoginBtn = document.getElementById('google-login-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+        const welcomeMessage = document.getElementById('welcome-message');
+        const generateBtn = document.getElementById('generate-btn');
+        const nicheSelect = document.getElementById('niche-select');
+        const ideaDisplay = document.getElementById('idea-display');
+        const ideaText = document.getElementById('idea-text');
+        const titleText = document.getElementById('title-text');
+        const hashtagsText = document.getElementById('hashtags-text');
+        const thumbnailPrompt = document.getElementById('thumbnail-prompt');
+        const copyBtn = document.getElementById('copy-btn');
+        const whatsappShareBtn = document.getElementById('whatsapp-share-btn');
+        const telegramShareBtn = document.getElementById('telegram-share-btn');
+        const saveFavoriteBtn = document.getElementById('save-favorite-btn');
+        const favoritesList = document.getElementById('favorites-list');
+        const loginError = document.getElementById('login-error');
+        const copyFeedback = document.getElementById('copy-feedback');
+
+        let currentIdea = {};
+
+        // --- YouTube Idea Pool (JSON) ---
+        // To add more ideas, simply add new strings to the respective niche arrays.
+        const ideasPool = {
+            "Vlog": [
+                "दिल्ली की सबसे सस्ती मार्केट का टूर",
+                "मेरे गाँव का एक दिन",
+                "स्ट्रीट फ़ूड चैलेंज: 1000 रुपये में क्या क्या खा सकते हैं?",
+                "एक अनजान शहर में 24 घंटे",
+                "मेरा सुबह से शाम तक का रूटीन",
+                "पहाड़ों पर Solo Trip का अनुभव",
+                "लोकल ट्रेन में सफ़र का मज़ा",
+                "मेरे शहर का सबसे फेमस मंदिर",
+                "पेट्रोल पंप पर एक रात",
+                "बिना पैसे के एक दिन कैसे गुज़ारे?",
+                "अपने पुराने स्कूल जाकर यादें ताज़ा करना",
+                "एक भारतीय शादी का व्लॉग",
+                "मेरे दादा-दादी से बातचीत",
+                "हॉन्टेड जगह पर रात गुजारने की कोशिश",
+                "किसी लोकल फेस्टिवल को एक्सप्लोर करना",
+                "DIY: घर पर पिज़्ज़ा बनाने की रेसिपी",
+                "मेरी वीकेंड की कहानी",
+                "आम का अचार बनाने की विधि",
+                "अपने पेट (पालतू जानवर) के साथ एक दिन",
+                "बारिश में बाइक राइड",
+                "किसी चैरिटी इवेंट में वालंटियर करना",
+                "अपने दोस्तों के साथ एक सरप्राइज पार्टी",
+                "एक म्यूजियम का टूर",
+                "लोकल आर्टिस्ट से मुलाकात",
+                "अपने शहर की सबसे ऊँची बिल्डिंग पर जाना"
+            ],
+            "Comedy": [
+                "जब रिश्तेदार पूछते हैं 'आगे क्या सोचा है?'",
+                "ऑनलाइन क्लास के मज़ेदार पल",
+                "देसी माँ और स्मार्टफ़ोन",
+                "अगर जानवर इंसानों की तरह बात करते",
+                "परीक्षा के एक रात पहले स्टूडेंट्स",
+                "जब पापा पहली बार Google Maps इस्तेमाल करें",
+                "हर भारतीय परिवार में होने वाली बातें",
+                "लूडो खेलते समय दोस्तों के प्रकार",
+                "शादी में फूफा जी का ड्रामा",
+                "पहला जॉब इंटरव्यू का सच",
+                "जब सब्जीवाला ज़्यादा भाव बताए",
+                "गलत नंबर पर फ़ोन लग जाए तो",
+                "भाई-बहन की लड़ाई के प्रकार",
+                "पब्लिक ट्रांसपोर्ट में होने वाली अजीब घटनाएँ",
+                "जब कोई अनजान व्यक्ति लिफ्ट मांगे",
+                "मीटिंग के बीच में नींद आ जाए तो",
+                "देसी जिम के नमूने",
+                "जब दोस्त पैसे वापस ना दे",
+                "गली क्रिकेट के नियम",
+                "ऑनलाइन शॉपिंग का एक्सपेक्टेशन vs रियलिटी",
+                "अगर Google एक इंसान होता",
+                "हर मिडिल क्लास परिवार की कहानी",
+                "जब घर पर कोई ना हो",
+                "भारतीय विज्ञापनों का सच",
+                "कॉलेज का पहला और आखिरी दिन"
+            ],
+            "Tech": [
+                "5000 के अंदर बेस्ट इयरफ़ोन",
+                "अपने पुराने लैपटॉप को सुपर फ़ास्ट कैसे बनाएँ",
+                "एक नया 5G फ़ोन लेने से पहले ये जान लें",
+                "Android की 5 गुप्त सेटिंग्स जो आपको पता होनी चाहिए",
+                "क्या AI हमारी नौकरी छीन लेगा?",
+                "Cloud Gaming का भविष्य भारत में",
+                "20,000 के बजट में बेस्ट गेमिंग फ़ोन",
+                "घर पर एक स्मार्ट होम कैसे सेट करें",
+                "ऑनलाइन फ्रॉड से कैसे बचें?",
+                "WhatsApp की नई प्राइवेसी पॉलिसी का सच",
+                "एक यूट्यूबर बनने के लिए कौनसे गैजेट्स चाहिए?",
+                "अपने फ़ोन की बैटरी लाइफ कैसे बढ़ाएँ?",
+                "Google Chrome के 5 मज़ेदार एक्सटेंशन्स",
+                "भारत में Cryptocurrency का भविष्य",
+                "QR कोड कैसे काम करता है?",
+                "एक बजट PC कैसे बनाएँ?",
+                "फ्री में वेबसाइट कैसे बनाएँ?",
+                "5G और 4G में क्या अंतर है?",
+                "सबसे अच्छे वीडियो एडिटिंग ऐप्स फ़ोन के लिए",
+                "क्या आपका स्मार्टफ़ोन आपकी बातें सुन रहा है?",
+                "एक अच्छा पासवर्ड कैसे बनाएँ?",
+                "VPN क्या है और इसका इस्तेमाल क्यों करें?",
+                "ब्लॉकचेन टेक्नोलॉजी को सरल भाषा में समझें",
+                "सबसे अच्छे एंटीवायरस सॉफ्टवेयर",
+                "एक कोडर (Programmer) की ज़िन्दगी"
+            ],
+             "Gaming": [
+                "BGMI में Chicken Dinner की 5 आसान टिप्स",
+                "बिना ग्राफ़िक कार्ड के PC पर खेले जाने वाले गेम्स",
+                "मेरे 10 सबसे पसंदीदा मोबाइल गेम्स",
+                "GTA 6 के बारे में अब तक की सारी जानकारी",
+                "एक प्रो गेमर कैसे बनें?",
+                "गेमिंग में अपना करियर कैसे बनाएँ?",
+                "लाइव स्ट्रीम पर 100 किल्स चैलेंज",
+                "सबसे मुश्किल गेम जो मैंने खेला",
+                "गेमिंग से पैसे कैसे कमाएँ?",
+                "मेरे गेमिंग सेटअप का टूर",
+                "गेम खेलते समय माता-पिता की प्रतिक्रिया",
+                "नूब से प्रो तक का मेरा सफ़र",
+                "Free Fire vs BGMI: कौन बेहतर है?",
+                "टॉप 5 आगामी (Upcoming) गेम्स",
+                "गेमिंग मिथ्स को बस्ट करना",
+                "1v4 क्लच कैसे करें?",
+                "सबसे बेकार गेम जो मैंने खेला",
+                "हॉरर गेम खेलते हुए मेरा रिएक्शन",
+                "गेमिंग की दुनिया के 5 सबसे बड़े रहस्य",
+                "अपने गेमप्ले को कैसे रिकॉर्ड और एडिट करें?",
+                "बजट में एक गेमिंग माउस और कीबोर्ड",
+                "एक गेम को पूरा खत्म करने में कितना समय लगता है?",
+                "मेरे सब्सक्राइबर्स के साथ गेमिंग",
+                "गेमिंग की लत से कैसे बचें?",
+                "भारत के टॉप 5 गेमिंग यूट्यूबर्स"
+            ],
+            "Motivation": [
+                "हार मत मानो, शुरुआत हमेशा सबसे कठिन होती है",
+                "सफलता का सिर्फ एक नियम है: मेहनत",
+                "अगर आप ये 5 आदतें अपना लें, तो कोई आपको रोक नहीं सकता",
+                "असफलता एक चुनौती है, इसे स्वीकार करो",
+                "अपने डर को अपनी ताकत बनाओ",
+                "समय का सही उपयोग कैसे करें?",
+                "विद्यार्थियों के लिए 5 स्टडी टिप्स",
+                "नकारात्मक लोगों से कैसे दूर रहें?",
+                "आत्मविश्वास कैसे बढ़ाएँ?",
+                "महान लोगों की 7 आदतें",
+                "क्यों ज़रूरी है कम्फर्ट जोन से बाहर निकलना?",
+                "लक्ष्य कैसे निर्धारित करें और उसे कैसे प्राप्त करें?",
+                "आज का दर्द, कल की जीत है",
+                "सुबह जल्दी उठने के फायदे",
+                "आप अकेले नहीं हैं, संघर्ष सबकी कहानी है",
+                "पैसों से ज़्यादा ज़रूरी क्या है?",
+                "अपनी कीमत समझो",
+                "किताबें पढ़ने की आदत कैसे डालें?",
+                "गलतियों से सीखो, रुको मत",
+                "जो बदलता है, वही आगे बढ़ता है",
+                "सोशल मीडिया की लत से कैसे बचें?",
+                "एक सकारात्मक मानसिकता कैसे विकसित करें?",
+                " procrastination (टालमटोल) को कैसे रोकें?",
+                "अपने पैशन को प्रोफेशन कैसे बनाएँ?",
+                "असली खुशी क्या है?"
+            ],
+            "Study": [
+                "परीक्षा में टॉप करने के 5 वैज्ञानिक तरीके",
+                "लंबे समय तक पढ़ाई कैसे करें बिना थके?",
+                "नोट्स बनाने का सबसे अच्छा तरीका",
+                "किसी भी विषय को जल्दी कैसे याद करें?",
+                "गणित (Maths) के डर को कैसे दूर करें?",
+                "परीक्षा से पहले रिविज़न की सही तकनीक",
+                "ऑनलाइन पढ़ाई के लिए बेस्ट वेबसाइट्स और ऐप्स",
+                "ग्रुप स्टडी के फायदे और नुकसान",
+                "एकाग्रता (Concentration) कैसे बढ़ाएँ?",
+                "टाइम टेबल कैसे बनाएँ जो सच में काम करे?",
+                "बोर्ड परीक्षा की तैयारी कैसे शुरू करें?",
+                "कम समय में ज़्यादा सिलेबस कैसे कवर करें?",
+                "परीक्षा में लिखने का सही तरीका",
+                "सरकारी नौकरी की तैयारी कैसे करें?",
+                "अंग्रेजी बोलना कैसे सीखें?",
+                "पढ़ा हुआ भूल जाते हैं? ये ट्रिक अपनाएँ",
+                "नींद और पढ़ाई के बीच संतुलन कैसे बनाएँ?",
+                "तनाव (Stress) से कैसे निपटें परीक्षा के दौरान?",
+                "NCERT किताबों को पढ़ने का सही तरीका",
+                "सही करियर का चुनाव कैसे करें?",
+                "ऑनलाइन कोर्स करने के फायदे",
+                "एक मुश्किल चैप्टर को आसान कैसे बनाएँ?",
+                "पढ़ाई में मन नहीं लगता? यह वीडियो देखें",
+                "लिखावट (Handwriting) कैसे सुधारें?",
+                "कॉलेज के साथ-साथ स्किल्स कैसे सीखें?"
+            ]
+        };
+
+        // --- Authentication Logic ---
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                // User is logged in
+                loginSection.classList.add('hidden');
+                dashboardSection.classList.remove('hidden');
+                welcomeMessage.textContent = `Welcome, ${user.displayName || user.email}`;
+                loadFavorites(user.uid);
+            } else {
+                // User is logged out
+                loginSection.classList.remove('hidden');
+                dashboardSection.classList.add('hidden');
+            }
+        });
+
+        loginBtn.addEventListener('click', () => {
+            const email = emailInput.value;
+            const password = passwordInput.value;
+            if (!email || !password) {
+                loginError.textContent = 'Please enter both email and password.';
+                return;
+            }
+            auth.signInWithEmailAndPassword(email, password)
+                .catch(error => {
+                    loginError.textContent = error.message;
+                });
+        });
+
+        googleLoginBtn.addEventListener('click', () => {
+            auth.signInWithPopup(googleProvider)
+                .catch(error => {
+                    loginError.textContent = error.message;
+                });
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            auth.signOut();
+        });
+
+        // --- Idea Generation Logic ---
+        function generateIdea() {
+            const selectedNiche = nicheSelect.value;
+            const ideas = ideasPool[selectedNiche];
+            if (!ideas || ideas.length === 0) {
+                alert("No ideas available for this niche.");
+                return;
+            }
+            const randomIndex = Math.floor(Math.random() * ideas.length);
+            const idea = ideas[randomIndex];
+            
+            const title = generateTitle(idea);
+            const hashtags = generateHashtags(selectedNiche, idea);
+            const prompt = generateThumbnailPrompt(idea, title);
+            
+            // Store current idea
+            currentIdea = { niche: selectedNiche, idea, title, hashtags, prompt };
+
+            ideaText.textContent = idea;
+            titleText.textContent = title;
+            hashtagsText.textContent = hashtags;
+            thumbnailPrompt.textContent = prompt;
+            ideaDisplay.classList.remove('hidden');
+            copyFeedback.textContent = ''; // Clear feedback on new generation
+        }
+        
+        function generateTitle(idea) {
+             // Simple logic: add a catchy phrase and emojis. Can be improved.
+             const prefixes = ["😱 ", "🔥 ", "✅ ", "🤯 "];
+             const randomPrefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+             return `${randomPrefix} ${idea} | Hindi`;
+        }
+        
+        function generateHashtags(niche, idea) {
+             // Simple logic to generate relevant hashtags
+             let tags = [`#${niche}Hindi`, '#YouTubeIndia', '#HindiCreator'];
+             const words = idea.split(' ');
+             if(words.length > 2) {
+                 tags.push(`#${words[0]}${words[1]}`);
+             }
+             if(niche === "Vlog") tags.push("#DailyVlog", "#IndianVlogger");
+             if(niche === "Comedy") tags.push("#FunnyVideo", "#DesiComedy");
+             if(niche === "Tech") tags.push("#TechInHindi", "#HindiTech");
+             if(niche === "Gaming") tags.push("#IndianGamer", "#GamingInHindi");
+             if(niche === "Motivation") tags.push("#HindiMotivation", "#Inspiration");
+             if(niche === "Study") tags.push("#StudyTips", "#ExamTips");
+
+             return tags.slice(0, 8).join(' '); // Return up to 8 hashtags
+        }
+        
+        function generateThumbnailPrompt(idea, title) {
+            // Simple AI-like prompt suggestion
+            return `A thumbnail with a high-contrast image related to '${idea.substring(0, 30)}...'. Use bold Hindi text for the title: '${title.substring(0, 20)}...'. Add an emoji that grabs attention. Bright background colors like yellow or red.`;
+        }
+
+        generateBtn.addEventListener('click', generateIdea);
+
+        // --- Action Buttons (Copy, Share, Save) ---
+        copyBtn.addEventListener('click', () => {
+            const textToCopy = `Title: ${currentIdea.title}\n\nDescription Idea: ${currentIdea.idea}\n\nHashtags: ${currentIdea.hashtags}`;
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                copyFeedback.textContent = 'Copied to clipboard!';
+                setTimeout(() => copyFeedback.textContent = '', 2000);
+            }).catch(err => {
+                 copyFeedback.textContent = 'Failed to copy!';
+            });
+        });
+
+        function generateShareText() {
+            return `Check out this YouTube idea I found:\n\n*Title:* ${currentIdea.title}\n*Idea:* ${currentIdea.idea}\n*Hashtags:* ${currentIdea.hashtags}`;
+        }
+        
+        whatsappShareBtn.addEventListener('click', () => {
+             const shareText = encodeURIComponent(generateShareText());
+             window.open(`https://wa.me/?text=${shareText}`, '_blank');
+        });
+
+        telegramShareBtn.addEventListener('click', () => {
+             const shareText = encodeURIComponent(generateShareText());
+             window.open(`https://t.me/share/url?url= &text=${shareText}`, '_blank');
+        });
+
+        saveFavoriteBtn.addEventListener('click', () => {
+            const user = auth.currentUser;
+            if (user && currentIdea.idea) {
+                db.collection('users').doc(user.uid).collection('favorites').add({
+                    ...currentIdea,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                }).then(() => {
+                    copyFeedback.textContent = 'Idea saved to favorites!';
+                    setTimeout(() => copyFeedback.textContent = '', 2000);
+                    loadFavorites(user.uid); // Refresh the list
+                }).catch(error => {
+                    console.error("Error saving favorite: ", error);
+                    copyFeedback.textContent = 'Failed to save idea.';
+                });
+            } else {
+                 copyFeedback.textContent = 'Please generate an idea first.';
+            }
+        });
+
+        // --- Firestore (Favorites) Logic ---
+        function loadFavorites(uid) {
+            db.collection('users').doc(uid).collection('favorites').orderBy('timestamp', 'desc').limit(10).onSnapshot(snapshot => {
+                favoritesList.innerHTML = ''; // Clear current list
+                if (snapshot.empty) {
+                    favoritesList.innerHTML = '<p class="text-gray-500">You have no saved ideas yet.</p>';
+                    return;
+                }
+                snapshot.forEach(doc => {
+                    const fav = doc.data();
+                    const favElement = document.createElement('div');
+                    favElement.className = 'p-4 bg-white rounded-lg shadow-sm border border-gray-200';
+                    favElement.innerHTML = `
+                        <p class="font-semibold text-gray-700">${fav.title}</p>
+                        <p class="text-sm text-gray-600 mt-1">${fav.idea}</p>
+                        <p class="text-xs text-gray-400 mt-2">${fav.hashtags}</p>
+                        <button data-id="${doc.id}" class="delete-fav-btn mt-2 text-xs text-red-500 hover:text-red-700">Delete</button>
+                    `;
+                    favoritesList.appendChild(favElement);
+                });
+
+                // Add event listeners to new delete buttons
+                document.querySelectorAll('.delete-fav-btn').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const docId = e.target.getAttribute('data-id');
+                        deleteFavorite(uid, docId);
+                    });
+                });
+            });
+        }
+        
+        function deleteFavorite(uid, docId) {
+            if (confirm('Are you sure you want to delete this favorite idea?')) {
+                db.collection('users').doc(uid).collection('favorites').doc(docId).delete()
+                .catch(error => {
+                    console.error("Error deleting favorite: ", error);
+                    alert("Could not delete the idea. Please try again.");
+                });
+            }
+        }
+    </script>
+</body>
+                      </html>
